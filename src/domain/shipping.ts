@@ -19,3 +19,21 @@ export function normalizeCep(cep: string): string {
 export function isValidCep(cep: string): boolean {
   return CEP_PATTERN.test(cep.trim())
 }
+
+/** Shipping price in cents by the first digit of the CEP (the postal region). */
+const PRICE_BY_FIRST_DIGIT: Readonly<Record<string, number>> = {
+  '0': 1000,
+  '1': 1000,
+  '2': 1500,
+  '3': 1500,
+  '4': 2500,
+  '5': 2500,
+  '6': 2500,
+  '7': 2000,
+  '8': 2000,
+  '9': 2000,
+}
+
+export function shippingCost(cep: string): number {
+  return PRICE_BY_FIRST_DIGIT[normalizeCep(cep)[0]]
+}
