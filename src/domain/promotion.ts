@@ -5,8 +5,9 @@ export const UNITS_PER_FREE_UNIT = 3
 
 export function promotionDiscount(lines: readonly CartLine[]): number {
   const units = lines.reduce((count, line) => count + line.quantity, 0)
-  if (units < UNITS_PER_FREE_UNIT) {
+  const freeUnits = Math.floor(units / UNITS_PER_FREE_UNIT)
+  if (freeUnits === 0) {
     return 0
   }
-  return Math.min(...lines.map((line) => line.product.price))
+  return freeUnits * Math.min(...lines.map((line) => line.product.price))
 }

@@ -32,3 +32,17 @@ describe('Leve 3, pague 2 with exactly three items', () => {
     expect(cart.promotionDiscount()).toBe(4990)
   })
 })
+
+describe('Leve 3, pague 2 with six or more items', () => {
+  it('gives two units for free with six items', () => {
+    const cart = emptyCart.add('sock', 3).add('jeans', 3)
+
+    expect(cart.promotionDiscount()).toBe(2 * 2990)
+  })
+
+  it('gives only two units for free with eight items', () => {
+    const cart = emptyCart.add('shirt', 8)
+
+    expect(cart.promotionDiscount()).toBe(2 * 4990)
+  })
+})
