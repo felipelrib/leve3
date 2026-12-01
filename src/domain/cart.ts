@@ -1,4 +1,5 @@
 import { findProductById, PRODUCTS, type Product } from './catalog'
+import { systemClock, type Clock } from './clock'
 import { findCoupon, type Coupon } from './coupon'
 import { promotionDiscount } from './promotion'
 
@@ -43,6 +44,7 @@ interface CartState {
   catalog: readonly Product[]
   items: readonly CartItem[]
   coupon: Coupon | null
+  clock: Clock
 }
 
 export class Cart {
@@ -52,8 +54,8 @@ export class Cart {
     this.state = state
   }
 
-  static empty(catalog: readonly Product[] = PRODUCTS): Cart {
-    return new Cart({ catalog, items: [], coupon: null })
+  static empty(catalog: readonly Product[] = PRODUCTS, clock: Clock = systemClock): Cart {
+    return new Cart({ catalog, items: [], coupon: null, clock })
   }
 
   get items(): readonly CartItem[] {
@@ -86,7 +88,7 @@ export class Cart {
   }
 
   applyCoupon(code: string): Cart {
-    return this.with({ coupon: findCoupon(code) })
+    return this.with({ coupon: findCoupon(code, this.state.clock) })
   }
 
   isEmpty(): boolean {

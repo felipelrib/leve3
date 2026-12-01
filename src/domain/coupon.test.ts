@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { aProduct } from '../test/builders'
+import { aProduct, fixedClock } from '../test/builders'
 import { Cart } from './cart'
-import { UnknownCouponError } from './coupon'
+import { ExpiredCouponError, UnknownCouponError } from './coupon'
 
 const sock = aProduct({ id: 'sock', price: 2990, stock: 20 })
 const shirt = aProduct({ id: 'shirt', price: 4990, stock: 20 })
@@ -89,5 +89,27 @@ describe('Unknown coupon', () => {
     const cart = emptyCart.add('jeans')
 
     expect(() => cart.applyCoupon('')).toThrow(UnknownCouponError)
+  })
+})
+
+describe('VERAO coupon, which expired on 2026-03-01', () => {
+  const catalog = [sock, shirt, jeans]
+
+  it('is rejected as expired after the expiry date', () => {
+    const cart = Cart.empty(catalog, fixedClock('2026-12-01T10:00:00-03:00')).add('jeans')
+
+    expect(() => cart.applyCoupon('VERAO')).toThrow(ExpiredCouponError)
+  })
+
+  it('is rejected as expired from midnight of 2026-03-01 in Brasília', () => {
+    const cart = Cart.empty(catalog, fixedClock('2026-03-01T00:00:00-03:00')).add('jeans')
+
+    expect(() => cart.applyCoupon('VERAO')).toThrow(ExpiredCouponError)
+  })
+
+  it('was still accepted on the last minute of 2026-02-28 in Brasília', () => {
+    const cart = Cart.empty(catalog, fixedClock('2026-02-28T23:59:00-03:00')).add('jeans')
+
+    expect(cart.applyCoupon('VERAO').couponDiscount()).toBe(2399)
   })
 })

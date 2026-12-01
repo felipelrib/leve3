@@ -1,3 +1,4 @@
+import type { Clock } from '../domain/clock'
 import type { Product } from '../domain/catalog'
 
 let nextId = 1
@@ -12,4 +13,8 @@ export function aProduct(overrides: Partial<Product> = {}): Product {
     stock: 10,
     ...overrides,
   }
+}
+
+export function fixedClock(isoDateTime: string): Clock {
+  return { now: () => new Date(isoDateTime) }
 }
