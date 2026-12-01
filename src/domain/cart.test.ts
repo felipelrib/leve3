@@ -115,3 +115,17 @@ describe('Cart quantity validation', () => {
     expect(() => cart.add('shirt', 1.5)).toThrow(InvalidQuantityError)
   })
 })
+
+describe('Cart.remove', () => {
+  it('removes every unit of the product from the cart', () => {
+    const cart = Cart.empty(catalog).add('shirt', 2).add('jeans').remove('shirt')
+
+    expect(cart.lines()).toEqual([{ product: jeans, quantity: 1 }])
+  })
+
+  it('leaves the cart unchanged when the product is not in it', () => {
+    const cart = Cart.empty(catalog).add('jeans').remove('shirt')
+
+    expect(cart.lines()).toEqual([{ product: jeans, quantity: 1 }])
+  })
+})

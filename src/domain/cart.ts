@@ -63,6 +63,13 @@ export class Cart {
     return this.withQuantity(productId, quantity)
   }
 
+  remove(productId: string): Cart {
+    return new Cart(
+      this.catalog,
+      this.items.filter((item) => item.productId !== productId),
+    )
+  }
+
   quantityOf(productId: string): number {
     return this.items.find((item) => item.productId === productId)?.quantity ?? 0
   }
