@@ -230,3 +230,26 @@ label {
   margin: 0;
   flex-basis: 100%;
 }
+
+.checkout-button {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.6rem;
+  font-weight: 600;
+}
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.field .error {
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

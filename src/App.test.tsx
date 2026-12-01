@@ -100,3 +100,39 @@ describe('App coupon', () => {
     expect(screen.queryByText('Cupom DEZ')).not.toBeInTheDocument()
   })
 })
+
+describe('App checkout', () => {
+  async function goToCheckout() {
+    render(<App storage={new MemoryStorage()} />)
+    await addToCart('Boné Aba Curva')
+    await userEvent.click(screen.getByRole('button', { name: 'Finalizar compra' }))
+  }
+
+  it('confirms the order with its number', async () => {
+    await goToCheckout()
+
+    await userEvent.type(screen.getByLabelText('Nome completo'), 'Maria da Silva')
+    await userEvent.type(screen.getByLabelText('E-mail'), 'maria@example.com')
+    await userEvent.type(screen.getByLabelText('CEP'), '30130-010')
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
+
+    expect(screen.getByRole('heading', { name: 'Pedido #0001 confirmado!' })).toBeInTheDocument()
+  })
+
+  it('shows what is wrong with the customer data', async () => {
+    await goToCheckout()
+
+    await userEvent.type(screen.getByLabelText('Nome completo'), 'Maria')
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
+
+    expect(screen.getByLabelText('Nome completo')).toHaveAccessibleDescription('Informe nome e sobrenome.')
+  })
+
+  it('goes back to the store from the checkout', async () => {
+    await goToCheckout()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Voltar às compras' }))
+
+    expect(screen.getByRole('heading', { name: 'Produtos' })).toBeInTheDocument()
+  })
+})

@@ -1,24 +1,42 @@
 import { useEffect, useState } from 'react'
 import { CartPanel } from './components/CartPanel'
+import { CheckoutForm } from './components/CheckoutForm'
 import { CouponField } from './components/CouponField'
 import { ProductList } from './components/ProductList'
 import type { Cart } from './domain/cart'
 import { listProducts } from './domain/catalog'
+import { placeOrder, type Customer } from './domain/checkout'
 import { systemClock, type Clock } from './domain/clock'
-import { loadCart, saveCart, type KeyValueStorage } from './domain/storage'
+import type { Order } from './domain/orders'
+import {
+  loadCart,
+  loadOrderHistory,
+  saveCart,
+  saveOrderHistory,
+  type KeyValueStorage,
+} from './domain/storage'
 
 interface AppProps {
   storage?: KeyValueStorage
   clock?: Clock
 }
 
+type View = 'shop' | 'checkout' | 'confirmation'
+
 function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
   const [cart, setCart] = useState(() => loadCart(storage, listProducts(), clock))
+  const [history, setHistory] = useState(() => loadOrderHistory(storage))
+  const [view, setView] = useState<View>('shop')
+  const [lastOrder, setLastOrder] = useState<Order | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     saveCart(storage, cart)
   }, [storage, cart])
+
+  useEffect(() => {
+    saveOrderHistory(storage, history)
+  }, [storage, history])
 
   function update(change: (current: Cart) => Cart) {
     try {
@@ -27,6 +45,14 @@ function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
     } catch (caught) {
       setError((caught as Error).message)
     }
+  }
+
+  function checkout(customer: Customer) {
+    const placed = placeOrder(cart, customer, history, clock)
+    setCart(placed.cart)
+    setHistory(placed.history)
+    setLastOrder(placed.order)
+    setView('confirmation')
   }
 
   return (
@@ -41,23 +67,39 @@ function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
           {error}
         </p>
       )}
-      <main className="layout">
-        <ProductList products={listProducts()} onAdd={(id) => update((current) => current.add(id))} />
-        <aside>
-          <CartPanel
-            cart={cart}
-            onChangeQuantity={(id, quantity) => update((current) => current.changeQuantity(id, quantity))}
-            onRemove={(id) => update((current) => current.remove(id))}
-          />
-          {!cart.isEmpty() && (
-            <CouponField
-              couponCode={cart.couponCode}
-              onApply={(code) => setCart(cart.applyCoupon(code))}
-              onRemove={() => setCart(cart.removeCoupon())}
+      {view === 'checkout' && <CheckoutForm cart={cart} onSubmit={checkout} onBack={() => setView('shop')} />}
+      {view === 'confirmation' && lastOrder && (
+        <section className="panel">
+          <h2>Pedido {lastOrder.number} confirmado!</h2>
+          <button type="button" onClick={() => setView('shop')}>
+            Continuar comprando
+          </button>
+        </section>
+      )}
+      {view === 'shop' && (
+        <main className="layout">
+          <ProductList products={listProducts()} onAdd={(id) => update((current) => current.add(id))} />
+          <aside>
+            <CartPanel
+              cart={cart}
+              onChangeQuantity={(id, quantity) => update((current) => current.changeQuantity(id, quantity))}
+              onRemove={(id) => update((current) => current.remove(id))}
             />
-          )}
-        </aside>
-      </main>
+            {!cart.isEmpty() && (
+              <>
+                <CouponField
+                  couponCode={cart.couponCode}
+                  onApply={(code) => setCart(cart.applyCoupon(code))}
+                  onRemove={() => setCart(cart.removeCoupon())}
+                />
+                <button type="button" className="checkout-button" onClick={() => setView('checkout')}>
+                  Finalizar compra
+                </button>
+              </>
+            )}
+          </aside>
+        </main>
+      )}
     </div>
   )
 }
