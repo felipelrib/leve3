@@ -33,6 +33,11 @@ export class OrderHistory {
     return new OrderHistory([])
   }
 
+  /** Rebuilds a history from orders stored oldest first. */
+  static from(orders: readonly Order[]): OrderHistory {
+    return new OrderHistory(orders)
+  }
+
   nextNumber(): string {
     return formatOrderNumber(this.orders.length + 1)
   }
