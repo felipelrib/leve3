@@ -1,3 +1,4 @@
+import type { Cart } from './cart'
 import { isValidCep } from './shipping'
 
 export interface Customer {
@@ -48,4 +49,31 @@ export function validateCustomer(customer: Customer): CustomerErrors {
     errors.cep = cepError
   }
   return errors
+}
+
+export class EmptyCartError extends Error {
+  constructor() {
+    super('Seu carrinho está vazio.')
+    this.name = 'EmptyCartError'
+  }
+}
+
+export class CheckoutValidationError extends Error {
+  readonly errors: CustomerErrors
+
+  constructor(errors: CustomerErrors) {
+    super('Confira os dados informados.')
+    this.name = 'CheckoutValidationError'
+    this.errors = errors
+  }
+}
+
+export function assertCanCheckout(cart: Cart, customer: Customer): void {
+  if (cart.isEmpty()) {
+    throw new EmptyCartError()
+  }
+  const errors = validateCustomer(customer)
+  if (Object.keys(errors).length > 0) {
+    throw new CheckoutValidationError(errors)
+  }
 }

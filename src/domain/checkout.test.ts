@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { aCustomer } from '../test/builders'
-import { validateCustomer } from './checkout'
+import { aCustomer, aProduct } from '../test/builders'
+import { Cart } from './cart'
+import {
+  assertCanCheckout,
+  CheckoutValidationError,
+  EmptyCartError,
+  validateCustomer,
+} from './checkout'
 
 describe('validateCustomer name', () => {
   it('accepts a customer with first and last name', () => {
@@ -39,5 +45,34 @@ describe('validateCustomer CEP', () => {
     const errors = validateCustomer({ name: '', email: '', cep: '' })
 
     expect(Object.keys(errors)).toEqual(['name', 'email', 'cep'])
+  })
+})
+
+describe('assertCanCheckout', () => {
+  const shirt = aProduct({ id: 'shirt' })
+  const emptyCart = Cart.empty([shirt])
+
+  it('rejects checking out an empty cart', () => {
+    expect(() => assertCanCheckout(emptyCart, aCustomer())).toThrow(EmptyCartError)
+  })
+
+  it('rejects checking out with an invalid customer', () => {
+    const cart = emptyCart.add('shirt')
+
+    expect(() => assertCanCheckout(cart, aCustomer({ email: 'x' }))).toThrow(CheckoutValidationError)
+  })
+
+  it('reports the invalid fields on the validation error', () => {
+    const cart = emptyCart.add('shirt')
+
+    expect(() => assertCanCheckout(cart, aCustomer({ name: 'Maria' }))).toThrow(
+      expect.objectContaining({ errors: { name: 'Informe nome e sobrenome.' } }),
+    )
+  })
+
+  it('accepts a cart with products and a valid customer', () => {
+    const cart = emptyCart.add('shirt')
+
+    expect(() => assertCanCheckout(cart, aCustomer())).not.toThrow()
   })
 })
