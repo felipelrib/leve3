@@ -67,3 +67,17 @@ describe('searchByName', () => {
     expect(searchByName('vestido', products)).toEqual([])
   })
 })
+
+describe('searchByName with accents', () => {
+  const pants = aProduct({ name: 'Calça de Linho' })
+  const cap = aProduct({ name: 'Boné Aba Curva' })
+  const products = [pants, cap]
+
+  it('finds an accented name from a query typed without accents', () => {
+    expect(searchByName('calca', products)).toEqual([pants])
+  })
+
+  it('finds an unaccented name from a query typed with accents', () => {
+    expect(searchByName('LÍNHO', products)).toEqual([pants])
+  })
+})

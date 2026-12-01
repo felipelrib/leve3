@@ -43,7 +43,11 @@ export function findProductById(id: string, products: readonly Product[] = PRODU
   return product
 }
 
+function normalizeForSearch(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase()
+}
+
 export function searchByName(query: string, products: readonly Product[] = PRODUCTS): Product[] {
-  const term = query.trim().toLowerCase()
-  return products.filter((product) => product.name.toLowerCase().includes(term))
+  const term = normalizeForSearch(query)
+  return products.filter((product) => normalizeForSearch(product.name).includes(term))
 }
