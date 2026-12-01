@@ -1,9 +1,48 @@
-function App() {
+import { useEffect, useState } from 'react'
+import { ProductList } from './components/ProductList'
+import type { Cart } from './domain/cart'
+import { listProducts } from './domain/catalog'
+import { systemClock, type Clock } from './domain/clock'
+import { loadCart, saveCart, type KeyValueStorage } from './domain/storage'
+
+interface AppProps {
+  storage?: KeyValueStorage
+  clock?: Clock
+}
+
+function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
+  const [cart, setCart] = useState(() => loadCart(storage, listProducts(), clock))
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    saveCart(storage, cart)
+  }, [storage, cart])
+
+  function update(change: (current: Cart) => Cart) {
+    try {
+      setCart(change(cart))
+      setError(null)
+    } catch (caught) {
+      setError((caught as Error).message)
+    }
+  }
+
   return (
-    <main>
-      <h1>Leve3</h1>
-      <p>Moda para o dia a dia. Leve 3, pague 2!</p>
-    </main>
+    <div className="app">
+      <header className="app-header">
+        <h1>Leve3</h1>
+        <p className="tagline">Moda para o dia a dia. Leve 3, pague 2!</p>
+        <p className="cart-count">Carrinho ({cart.itemCount()})</p>
+      </header>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <main>
+        <ProductList products={listProducts()} onAdd={(id) => update((current) => current.add(id))} />
+      </main>
+    </div>
   )
 }
 
