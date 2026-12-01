@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { aProduct } from '../test/builders'
 import { ProductNotFoundError } from './catalog'
-import { Cart } from './cart'
+import { Cart, InsufficientStockError } from './cart'
 
 const shirt = aProduct({ id: 'shirt', price: 4990, stock: 5 })
 const jeans = aProduct({ id: 'jeans', price: 15990, stock: 2 })
@@ -53,5 +53,25 @@ describe('Cart with an unknown product', () => {
     const cart = Cart.empty(catalog)
 
     expect(() => cart.add('hat')).toThrow(ProductNotFoundError)
+  })
+})
+
+describe('Cart stock limit', () => {
+  it('accepts a quantity equal to the available stock', () => {
+    const cart = Cart.empty(catalog).add('jeans', 2)
+
+    expect(cart.quantityOf('jeans')).toBe(2)
+  })
+
+  it('rejects adding more units than the stock', () => {
+    const cart = Cart.empty(catalog)
+
+    expect(() => cart.add('jeans', 3)).toThrow(InsufficientStockError)
+  })
+
+  it('counts the units already in the cart against the stock', () => {
+    const cart = Cart.empty(catalog).add('jeans', 2)
+
+    expect(() => cart.add('jeans')).toThrow(InsufficientStockError)
   })
 })

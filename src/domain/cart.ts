@@ -10,6 +10,13 @@ export interface CartLine {
   quantity: number
 }
 
+export class InsufficientStockError extends Error {
+  constructor(product: Product) {
+    super(`Estoque insuficiente para ${product.name}: apenas ${product.stock} disponíveis.`)
+    this.name = 'InsufficientStockError'
+  }
+}
+
 export class Cart {
   private readonly catalog: readonly Product[]
   readonly items: readonly CartItem[]
@@ -24,7 +31,6 @@ export class Cart {
   }
 
   add(productId: string, quantity = 1): Cart {
-    findProductById(productId, this.catalog)
     return this.withQuantity(productId, this.quantityOf(productId) + quantity)
   }
 
@@ -33,6 +39,10 @@ export class Cart {
   }
 
   private withQuantity(productId: string, quantity: number): Cart {
+    const product = findProductById(productId, this.catalog)
+    if (quantity > product.stock) {
+      throw new InsufficientStockError(product)
+    }
     const exists = this.items.some((item) => item.productId === productId)
     const items = exists
       ? this.items.map((item) => (item.productId === productId ? { productId, quantity } : item))
