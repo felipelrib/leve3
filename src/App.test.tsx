@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from './App'
+import { fixedClock } from './test/builders'
 import { MemoryStorage } from './test/memoryStorage'
 
 function addToCart(productName: string) {
@@ -67,5 +68,35 @@ describe('App cart panel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Aumentar Vestido Preto Básico' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Estoque insuficiente')
+  })
+})
+
+describe('App coupon', () => {
+  it('applies a valid coupon to the cart total', async () => {
+    render(<App storage={new MemoryStorage()} />)
+    await addToCart('Calça Jeans Reta')
+
+    await userEvent.type(screen.getByLabelText('Cupom de desconto'), 'MENOS20{Enter}')
+
+    expect(screen.getByText('Cupom MENOS20').nextElementSibling).toHaveTextContent('-R$ 20,00')
+  })
+
+  it('rejects the expired VERAO coupon', async () => {
+    render(<App storage={new MemoryStorage()} clock={fixedClock('2026-12-01T10:00:00-03:00')} />)
+    await addToCart('Calça Jeans Reta')
+
+    await userEvent.type(screen.getByLabelText('Cupom de desconto'), 'verao{Enter}')
+
+    expect(screen.getByRole('alert')).toHaveTextContent('O cupom VERAO expirou.')
+  })
+
+  it('removes the applied coupon', async () => {
+    render(<App storage={new MemoryStorage()} />)
+    await addToCart('Calça Jeans Reta')
+    await userEvent.type(screen.getByLabelText('Cupom de desconto'), 'DEZ{Enter}')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remover cupom' }))
+
+    expect(screen.queryByText('Cupom DEZ')).not.toBeInTheDocument()
   })
 })

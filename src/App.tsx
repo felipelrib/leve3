@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CartPanel } from './components/CartPanel'
+import { CouponField } from './components/CouponField'
 import { ProductList } from './components/ProductList'
 import type { Cart } from './domain/cart'
 import { listProducts } from './domain/catalog'
@@ -48,6 +49,13 @@ function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
             onChangeQuantity={(id, quantity) => update((current) => current.changeQuantity(id, quantity))}
             onRemove={(id) => update((current) => current.remove(id))}
           />
+          {!cart.isEmpty() && (
+            <CouponField
+              couponCode={cart.couponCode}
+              onApply={(code) => setCart(cart.applyCoupon(code))}
+              onRemove={() => setCart(cart.removeCoupon())}
+            />
+          )}
         </aside>
       </main>
     </div>

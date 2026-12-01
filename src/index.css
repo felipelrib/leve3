@@ -217,3 +217,16 @@ label {
   margin-top: 0.3rem;
   padding-top: 0.4rem;
 }
+
+.coupon {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.coupon p {
+  margin: 0;
+  flex-basis: 100%;
+}
