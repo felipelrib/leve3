@@ -1,5 +1,8 @@
 import type { Cart } from './cart'
-import { isValidCep } from './shipping'
+import { systemClock, type Clock } from './clock'
+import type { Order, OrderHistory } from './orders'
+import { isValidCep, normalizeCep } from './shipping'
+import { summarize } from './summary'
 
 export interface Customer {
   name: string
@@ -76,4 +79,38 @@ export function assertCanCheckout(cart: Cart, customer: Customer): void {
   if (Object.keys(errors).length > 0) {
     throw new CheckoutValidationError(errors)
   }
+}
+
+export interface PlacedOrder {
+  order: Order
+  /** The cart after checkout: always empty. */
+  cart: Cart
+  history: OrderHistory
+}
+
+export function placeOrder(
+  cart: Cart,
+  customer: Customer,
+  history: OrderHistory,
+  clock: Clock = systemClock,
+): PlacedOrder {
+  assertCanCheckout(cart, customer)
+  const order: Order = {
+    number: history.nextNumber(),
+    placedAt: clock.now().toISOString(),
+    customer: {
+      name: customer.name.trim(),
+      email: customer.email.trim(),
+      cep: normalizeCep(customer.cep),
+    },
+    lines: cart.lines().map(({ product, quantity }) => ({
+      productId: product.id,
+      name: product.name,
+      unitPrice: product.price,
+      quantity,
+    })),
+    couponCode: cart.couponCode,
+    summary: summarize(cart, customer.cep),
+  }
+  return { order, cart: cart.clear(), history: history.record(order) }
 }
