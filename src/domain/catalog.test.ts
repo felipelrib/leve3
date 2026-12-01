@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { aProduct } from '../test/builders'
-import { CATEGORIES, findProductById, listProducts, ProductNotFoundError } from './catalog'
+import {
+  CATEGORIES,
+  findProductById,
+  listProducts,
+  ProductNotFoundError,
+  searchByName,
+} from './catalog'
 
 describe('listProducts', () => {
   it('lists the ten products of the store', () => {
@@ -36,5 +42,28 @@ describe('findProductById', () => {
 
   it('searches the store catalog by default', () => {
     expect(findProductById('bone').name).toBe('Boné Aba Curva')
+  })
+})
+
+describe('searchByName', () => {
+  const blueShirt = aProduct({ name: 'Camiseta Azul' })
+  const redShirt = aProduct({ name: 'Camiseta Vermelha' })
+  const jeans = aProduct({ name: 'Calça Jeans' })
+  const products = [blueShirt, redShirt, jeans]
+
+  it('returns the products whose name contains the query', () => {
+    expect(searchByName('camiseta', products)).toEqual([blueShirt, redShirt])
+  })
+
+  it('ignores letter case in the query and in the names', () => {
+    expect(searchByName('JEANS', products)).toEqual([jeans])
+  })
+
+  it('returns every product for a blank query', () => {
+    expect(searchByName('  ', products)).toEqual(products)
+  })
+
+  it('returns no products when nothing matches', () => {
+    expect(searchByName('vestido', products)).toEqual([])
   })
 })
