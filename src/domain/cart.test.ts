@@ -143,3 +143,23 @@ describe('Cart.clear', () => {
     expect(cart.isEmpty()).toBe(false)
   })
 })
+
+describe('Cart totals', () => {
+  it('counts every unit of every product', () => {
+    const cart = Cart.empty(catalog).add('shirt', 3).add('jeans', 2)
+
+    expect(cart.itemCount()).toBe(5)
+  })
+
+  it('sums price times quantity for the subtotal', () => {
+    const cart = Cart.empty(catalog).add('shirt', 2).add('jeans')
+
+    expect(cart.subtotal()).toBe(2 * 4990 + 15990)
+  })
+
+  it('has a zero subtotal and item count when empty', () => {
+    const cart = Cart.empty(catalog)
+
+    expect([cart.itemCount(), cart.subtotal()]).toEqual([0, 0])
+  })
+})

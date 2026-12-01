@@ -78,6 +78,14 @@ export class Cart {
     return this.items.length === 0
   }
 
+  itemCount(): number {
+    return this.items.reduce((count, item) => count + item.quantity, 0)
+  }
+
+  subtotal(): number {
+    return this.lines().reduce((sum, line) => sum + line.product.price * line.quantity, 0)
+  }
+
   quantityOf(productId: string): number {
     return this.items.find((item) => item.productId === productId)?.quantity ?? 0
   }
