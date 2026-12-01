@@ -1,4 +1,5 @@
 import { findProductById, PRODUCTS, type Product } from './catalog'
+import { promotionDiscount } from './promotion'
 
 export interface CartItem {
   productId: string
@@ -80,6 +81,10 @@ export class Cart {
 
   itemCount(): number {
     return this.items.reduce((count, item) => count + item.quantity, 0)
+  }
+
+  promotionDiscount(): number {
+    return promotionDiscount(this.lines())
   }
 
   subtotal(): number {
