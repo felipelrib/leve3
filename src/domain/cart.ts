@@ -17,6 +17,13 @@ export class InsufficientStockError extends Error {
   }
 }
 
+export class ProductNotInCartError extends Error {
+  constructor(productId: string) {
+    super(`O produto ${productId} não está no carrinho.`)
+    this.name = 'ProductNotInCartError'
+  }
+}
+
 export class Cart {
   private readonly catalog: readonly Product[]
   readonly items: readonly CartItem[]
@@ -32,6 +39,13 @@ export class Cart {
 
   add(productId: string, quantity = 1): Cart {
     return this.withQuantity(productId, this.quantityOf(productId) + quantity)
+  }
+
+  changeQuantity(productId: string, quantity: number): Cart {
+    if (this.quantityOf(productId) === 0) {
+      throw new ProductNotInCartError(productId)
+    }
+    return this.withQuantity(productId, quantity)
   }
 
   quantityOf(productId: string): number {
