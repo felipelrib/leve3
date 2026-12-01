@@ -24,7 +24,19 @@ export class Cart {
   }
 
   add(productId: string, quantity = 1): Cart {
-    return new Cart(this.catalog, [...this.items, { productId, quantity }])
+    return this.withQuantity(productId, this.quantityOf(productId) + quantity)
+  }
+
+  quantityOf(productId: string): number {
+    return this.items.find((item) => item.productId === productId)?.quantity ?? 0
+  }
+
+  private withQuantity(productId: string, quantity: number): Cart {
+    const exists = this.items.some((item) => item.productId === productId)
+    const items = exists
+      ? this.items.map((item) => (item.productId === productId ? { productId, quantity } : item))
+      : [...this.items, { productId, quantity }]
+    return new Cart(this.catalog, items)
   }
 
   lines(): CartLine[] {

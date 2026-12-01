@@ -30,4 +30,19 @@ describe('Cart', () => {
 
     expect(cart.lines()).toEqual([])
   })
+
+  it('increments the quantity when the same product is added again', () => {
+    const cart = Cart.empty(catalog).add('shirt').add('shirt', 2)
+
+    expect(cart.lines()).toEqual([{ product: shirt, quantity: 3 }])
+  })
+
+  it('keeps a single line per product', () => {
+    const cart = Cart.empty(catalog).add('shirt').add('jeans').add('shirt')
+
+    expect(cart.lines()).toEqual([
+      { product: shirt, quantity: 2 },
+      { product: jeans, quantity: 1 },
+    ])
+  })
 })
