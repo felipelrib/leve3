@@ -46,3 +46,11 @@ describe('Leve 3, pague 2 with six or more items', () => {
     expect(cart.promotionDiscount()).toBe(2 * 4990)
   })
 })
+
+describe('Leve 3, pague 2 across several products', () => {
+  it('spreads the free units over the cheapest products when one has too few units', () => {
+    const cart = emptyCart.add('sock').add('shirt', 2).add('jeans', 3)
+
+    expect(cart.promotionDiscount()).toBe(2990 + 4990)
+  })
+})
