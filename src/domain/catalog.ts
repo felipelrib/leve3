@@ -51,3 +51,7 @@ export function searchByName(query: string, products: readonly Product[] = PRODU
   const term = normalizeForSearch(query)
   return products.filter((product) => normalizeForSearch(product.name).includes(term))
 }
+
+export function filterByCategory(category: Category, products: readonly Product[] = PRODUCTS): Product[] {
+  return products.filter((product) => product.category === category)
+}

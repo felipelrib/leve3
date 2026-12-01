@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { aProduct } from '../test/builders'
 import {
   CATEGORIES,
+  filterByCategory,
   findProductById,
   listProducts,
   ProductNotFoundError,
@@ -79,5 +80,20 @@ describe('searchByName with accents', () => {
 
   it('finds an unaccented name from a query typed with accents', () => {
     expect(searchByName('LÍNHO', products)).toEqual([pants])
+  })
+})
+
+describe('filterByCategory', () => {
+  const tShirt = aProduct({ category: 'Camisetas' })
+  const dress = aProduct({ category: 'Vestidos' })
+  const otherDress = aProduct({ category: 'Vestidos' })
+  const products = [tShirt, dress, otherDress]
+
+  it('keeps only the products of the chosen category', () => {
+    expect(filterByCategory('Vestidos', products)).toEqual([dress, otherDress])
+  })
+
+  it('returns no products for a category without products', () => {
+    expect(filterByCategory('Calças', products)).toEqual([])
   })
 })
