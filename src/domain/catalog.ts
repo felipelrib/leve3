@@ -27,3 +27,18 @@ export const PRODUCTS: readonly Product[] = [
 export function listProducts(): readonly Product[] {
   return PRODUCTS
 }
+
+export class ProductNotFoundError extends Error {
+  constructor(id: string) {
+    super(`Produto não encontrado: ${id}`)
+    this.name = 'ProductNotFoundError'
+  }
+}
+
+export function findProductById(id: string, products: readonly Product[] = PRODUCTS): Product {
+  const product = products.find((candidate) => candidate.id === id)
+  if (!product) {
+    throw new ProductNotFoundError(id)
+  }
+  return product
+}
