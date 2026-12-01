@@ -8,5 +8,5 @@ export function promotionDiscount(lines: readonly CartLine[]): number {
   if (units < UNITS_PER_FREE_UNIT) {
     return 0
   }
-  return 0
+  return Math.min(...lines.map((line) => line.product.price))
 }
