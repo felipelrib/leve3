@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aProduct, fixedClock } from '../test/builders'
-import { Cart } from './cart'
+import { Cart, CouponAlreadyAppliedError } from './cart'
 import { ExpiredCouponError, UnknownCouponError } from './coupon'
 
 const sock = aProduct({ id: 'sock', price: 2990, stock: 20 })
@@ -111,5 +111,31 @@ describe('VERAO coupon, which expired on 2026-03-01', () => {
     const cart = Cart.empty(catalog, fixedClock('2026-02-28T23:59:00-03:00')).add('jeans')
 
     expect(cart.applyCoupon('VERAO').couponDiscount()).toBe(2399)
+  })
+})
+
+describe('One coupon per cart', () => {
+  it('rejects a second coupon while one is applied', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('DEZ')
+
+    expect(() => cart.applyCoupon('MENOS20')).toThrow(CouponAlreadyAppliedError)
+  })
+
+  it('removes the applied coupon and its discount', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('DEZ').removeCoupon()
+
+    expect([cart.couponCode, cart.couponDiscount()]).toEqual([null, 0])
+  })
+
+  it('accepts another coupon after the first one is removed', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('DEZ').removeCoupon().applyCoupon('MENOS20')
+
+    expect(cart.couponCode).toBe('MENOS20')
+  })
+
+  it('drops the coupon when the cart is emptied', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('DEZ').clear()
+
+    expect(cart.couponCode).toBeNull()
   })
 })

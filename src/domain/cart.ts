@@ -34,6 +34,13 @@ export class InvalidQuantityError extends Error {
   }
 }
 
+export class CouponAlreadyAppliedError extends Error {
+  constructor(appliedCode: string) {
+    super(`O carrinho já tem o cupom ${appliedCode}. Remova-o para usar outro.`)
+    this.name = 'CouponAlreadyAppliedError'
+  }
+}
+
 function assertValidQuantity(quantity: number): void {
   if (!Number.isInteger(quantity) || quantity < 1) {
     throw new InvalidQuantityError(quantity)
@@ -88,7 +95,14 @@ export class Cart {
   }
 
   applyCoupon(code: string): Cart {
+    if (this.state.coupon) {
+      throw new CouponAlreadyAppliedError(this.state.coupon.code)
+    }
     return this.with({ coupon: findCoupon(code, this.state.clock) })
+  }
+
+  removeCoupon(): Cart {
+    return this.with({ coupon: null })
   }
 
   isEmpty(): boolean {
