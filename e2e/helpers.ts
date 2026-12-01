@@ -11,3 +11,9 @@ export function summaryValue(page: Page, label: string) {
 export async function expectCartCount(page: Page, count: number) {
   await expect(page.getByRole('button', { name: `Carrinho (${count})` })).toBeVisible()
 }
+
+export async function goToCheckout(page: Page, productName: string) {
+  await page.goto('/')
+  await addToCart(page, productName)
+  await page.getByRole('button', { name: 'Finalizar compra' }).click()
+}
