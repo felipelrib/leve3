@@ -86,9 +86,6 @@ label {
   margin: 0;
 }
 
-.cart-count {
-  margin: 0 0 0 auto;
-}
 
 .layout {
   display: grid;
@@ -252,4 +249,26 @@ label {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.app-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.history table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history th,
+.history td {
+  text-align: left;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.confirmation {
+  max-width: 560px;
 }

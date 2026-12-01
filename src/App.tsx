@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { CartPanel } from './components/CartPanel'
 import { CheckoutForm } from './components/CheckoutForm'
 import { CouponField } from './components/CouponField'
+import { OrderConfirmation } from './components/OrderConfirmation'
+import { OrderHistoryPage } from './components/OrderHistoryPage'
 import { ProductList } from './components/ProductList'
 import type { Cart } from './domain/cart'
 import { listProducts } from './domain/catalog'
@@ -21,7 +23,7 @@ interface AppProps {
   clock?: Clock
 }
 
-type View = 'shop' | 'checkout' | 'confirmation'
+type View = 'shop' | 'checkout' | 'confirmation' | 'orders'
 
 function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
   const [cart, setCart] = useState(() => loadCart(storage, listProducts(), clock))
@@ -60,7 +62,14 @@ function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
       <header className="app-header">
         <h1>Leve3</h1>
         <p className="tagline">Moda para o dia a dia. Leve 3, pague 2!</p>
-        <p className="cart-count">Carrinho ({cart.itemCount()})</p>
+        <nav className="app-nav" aria-label="Navegação">
+          <button type="button" className="secondary" onClick={() => setView('shop')}>
+            Carrinho ({cart.itemCount()})
+          </button>
+          <button type="button" className="secondary" onClick={() => setView('orders')}>
+            Meus pedidos
+          </button>
+        </nav>
       </header>
       {error && (
         <p role="alert" className="error">
@@ -69,13 +78,9 @@ function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
       )}
       {view === 'checkout' && <CheckoutForm cart={cart} onSubmit={checkout} onBack={() => setView('shop')} />}
       {view === 'confirmation' && lastOrder && (
-        <section className="panel">
-          <h2>Pedido {lastOrder.number} confirmado!</h2>
-          <button type="button" onClick={() => setView('shop')}>
-            Continuar comprando
-          </button>
-        </section>
+        <OrderConfirmation order={lastOrder} onContinue={() => setView('shop')} />
       )}
+      {view === 'orders' && <OrderHistoryPage orders={history.list()} />}
       {view === 'shop' && (
         <main className="layout">
           <ProductList products={listProducts()} onAdd={(id) => update((current) => current.add(id))} />

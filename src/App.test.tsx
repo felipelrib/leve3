@@ -23,7 +23,7 @@ describe('App', () => {
     await addToCart('Boné Aba Curva')
     await addToCart('Boné Aba Curva')
 
-    expect(screen.getByText('Carrinho (2)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Carrinho (2)' })).toBeInTheDocument()
   })
 
   it('keeps the cart after the page is reloaded', async () => {
@@ -34,7 +34,7 @@ describe('App', () => {
 
     render(<App storage={storage} />)
 
-    expect(screen.getByText('Carrinho (1)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Carrinho (1)' })).toBeInTheDocument()
   })
 })
 
@@ -134,5 +134,36 @@ describe('App checkout', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar às compras' }))
 
     expect(screen.getByRole('heading', { name: 'Produtos' })).toBeInTheDocument()
+  })
+})
+
+describe('App order history', () => {
+  it('lists the placed order under Meus pedidos', async () => {
+    const storage = new MemoryStorage()
+    render(<App storage={storage} />)
+    await addToCart('Boné Aba Curva')
+    await userEvent.click(screen.getByRole('button', { name: 'Finalizar compra' }))
+    await userEvent.type(screen.getByLabelText('Nome completo'), 'Maria da Silva')
+    await userEvent.type(screen.getByLabelText('E-mail'), 'maria@example.com')
+    await userEvent.type(screen.getByLabelText('CEP'), '01310-100')
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Meus pedidos' }))
+
+    expect(screen.getByRole('cell', { name: '#0001' })).toBeInTheDocument()
+  })
+
+  it('empties the cart once the order is placed', async () => {
+    render(<App storage={new MemoryStorage()} />)
+    await addToCart('Boné Aba Curva')
+    await userEvent.click(screen.getByRole('button', { name: 'Finalizar compra' }))
+    await userEvent.type(screen.getByLabelText('Nome completo'), 'Maria da Silva')
+    await userEvent.type(screen.getByLabelText('E-mail'), 'maria@example.com')
+    await userEvent.type(screen.getByLabelText('CEP'), '01310-100')
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar comprando' }))
+
+    expect(screen.getByText('Seu carrinho está vazio.')).toBeInTheDocument()
   })
 })
