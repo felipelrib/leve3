@@ -1,4 +1,5 @@
 import { findProductById, PRODUCTS, type Product } from './catalog'
+import { findCoupon, type Coupon } from './coupon'
 import { promotionDiscount } from './promotion'
 
 export interface CartItem {
@@ -38,17 +39,29 @@ function assertValidQuantity(quantity: number): void {
   }
 }
 
-export class Cart {
-  private readonly catalog: readonly Product[]
-  readonly items: readonly CartItem[]
+interface CartState {
+  catalog: readonly Product[]
+  items: readonly CartItem[]
+  coupon: Coupon | null
+}
 
-  private constructor(catalog: readonly Product[], items: readonly CartItem[]) {
-    this.catalog = catalog
-    this.items = items
+export class Cart {
+  private readonly state: CartState
+
+  private constructor(state: CartState) {
+    this.state = state
   }
 
   static empty(catalog: readonly Product[] = PRODUCTS): Cart {
-    return new Cart(catalog, [])
+    return new Cart({ catalog, items: [], coupon: null })
+  }
+
+  get items(): readonly CartItem[] {
+    return this.state.items
+  }
+
+  get couponCode(): string | null {
+    return this.state.coupon?.code ?? null
   }
 
   add(productId: string, quantity = 1): Cart {
@@ -65,14 +78,15 @@ export class Cart {
   }
 
   remove(productId: string): Cart {
-    return new Cart(
-      this.catalog,
-      this.items.filter((item) => item.productId !== productId),
-    )
+    return this.with({ items: this.items.filter((item) => item.productId !== productId) })
   }
 
   clear(): Cart {
-    return new Cart(this.catalog, [])
+    return this.with({ items: [], coupon: null })
+  }
+
+  applyCoupon(code: string): Cart {
+    return this.with({ coupon: findCoupon(code) })
   }
 
   isEmpty(): boolean {
@@ -83,20 +97,36 @@ export class Cart {
     return this.items.reduce((count, item) => count + item.quantity, 0)
   }
 
+  subtotal(): number {
+    return this.lines().reduce((sum, line) => sum + line.product.price * line.quantity, 0)
+  }
+
   promotionDiscount(): number {
     return promotionDiscount(this.lines())
   }
 
-  subtotal(): number {
-    return this.lines().reduce((sum, line) => sum + line.product.price * line.quantity, 0)
+  couponDiscount(): number {
+    const amountAfterPromotion = this.subtotal() - this.promotionDiscount()
+    return this.state.coupon?.discountFor(amountAfterPromotion) ?? 0
   }
 
   quantityOf(productId: string): number {
     return this.items.find((item) => item.productId === productId)?.quantity ?? 0
   }
 
+  lines(): CartLine[] {
+    return this.items.map((item) => ({
+      product: findProductById(item.productId, this.state.catalog),
+      quantity: item.quantity,
+    }))
+  }
+
+  private with(changes: Partial<CartState>): Cart {
+    return new Cart({ ...this.state, ...changes })
+  }
+
   private withQuantity(productId: string, quantity: number): Cart {
-    const product = findProductById(productId, this.catalog)
+    const product = findProductById(productId, this.state.catalog)
     if (quantity > product.stock) {
       throw new InsufficientStockError(product)
     }
@@ -104,13 +134,6 @@ export class Cart {
     const items = exists
       ? this.items.map((item) => (item.productId === productId ? { productId, quantity } : item))
       : [...this.items, { productId, quantity }]
-    return new Cart(this.catalog, items)
-  }
-
-  lines(): CartLine[] {
-    return this.items.map((item) => ({
-      product: findProductById(item.productId, this.catalog),
-      quantity: item.quantity,
-    }))
+    return this.with({ items })
   }
 }

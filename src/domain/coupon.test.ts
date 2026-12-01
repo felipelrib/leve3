@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { aProduct } from '../test/builders'
+import { Cart } from './cart'
+
+const sock = aProduct({ id: 'sock', price: 2990, stock: 20 })
+const shirt = aProduct({ id: 'shirt', price: 4990, stock: 20 })
+const jeans = aProduct({ id: 'jeans', price: 15990, stock: 20 })
+const emptyCart = Cart.empty([sock, shirt, jeans])
+
+describe('DEZ coupon', () => {
+  it('takes 10% off the subtotal after the promotion', () => {
+    const cart = emptyCart.add('sock').add('shirt').add('jeans').applyCoupon('DEZ')
+
+    expect(cart.couponDiscount()).toBe((2990 + 4990 + 15990 - 2990) / 10)
+  })
+
+  it('rounds the discount to the nearest cent', () => {
+    const cart = emptyCart.add('sock').applyCoupon('DEZ')
+
+    expect(cart.couponDiscount()).toBe(299)
+  })
+
+  it('records the applied coupon code on the cart', () => {
+    const cart = emptyCart.add('sock').applyCoupon('DEZ')
+
+    expect(cart.couponCode).toBe('DEZ')
+  })
+})
+
+describe('Cart without a coupon', () => {
+  it('has no coupon discount', () => {
+    const cart = emptyCart.add('jeans')
+
+    expect([cart.couponCode, cart.couponDiscount()]).toEqual([null, 0])
+  })
+})
