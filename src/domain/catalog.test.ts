@@ -7,6 +7,7 @@ import {
   listProducts,
   ProductNotFoundError,
   searchByName,
+  sortByPrice,
 } from './catalog'
 
 describe('listProducts', () => {
@@ -95,5 +96,26 @@ describe('filterByCategory', () => {
 
   it('returns no products for a category without products', () => {
     expect(filterByCategory('Calças', products)).toEqual([])
+  })
+})
+
+describe('sortByPrice', () => {
+  const cheap = aProduct({ price: 2990 })
+  const expensive = aProduct({ price: 19990 })
+  const middle = aProduct({ price: 8990 })
+  const products = [middle, expensive, cheap]
+
+  it('orders products from the cheapest to the most expensive', () => {
+    expect(sortByPrice('asc', products)).toEqual([cheap, middle, expensive])
+  })
+
+  it('orders products from the most expensive to the cheapest', () => {
+    expect(sortByPrice('desc', products)).toEqual([expensive, middle, cheap])
+  })
+
+  it('leaves the original list untouched', () => {
+    sortByPrice('asc', products)
+
+    expect(products).toEqual([middle, expensive, cheap])
   })
 })

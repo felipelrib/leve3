@@ -55,3 +55,10 @@ export function searchByName(query: string, products: readonly Product[] = PRODU
 export function filterByCategory(category: Category, products: readonly Product[] = PRODUCTS): Product[] {
   return products.filter((product) => product.category === category)
 }
+
+export type PriceOrder = 'asc' | 'desc'
+
+export function sortByPrice(order: PriceOrder, products: readonly Product[] = PRODUCTS): Product[] {
+  const direction = order === 'asc' ? 1 : -1
+  return [...products].sort((a, b) => (a.price - b.price) * direction)
+}
