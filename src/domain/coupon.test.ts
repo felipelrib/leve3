@@ -34,3 +34,31 @@ describe('Cart without a coupon', () => {
     expect([cart.couponCode, cart.couponDiscount()]).toEqual([null, 0])
   })
 })
+
+describe('MENOS20 coupon', () => {
+  it('takes R$ 20,00 off when the amount after the promotion is at least R$ 100,00', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('MENOS20')
+
+    expect(cart.couponDiscount()).toBe(2000)
+  })
+
+  it('gives no discount below R$ 100,00', () => {
+    const cart = emptyCart.add('shirt').applyCoupon('MENOS20')
+
+    expect(cart.couponDiscount()).toBe(0)
+  })
+
+  it('checks the minimum against the amount after the promotion', () => {
+    const tShirt = aProduct({ id: 't-shirt', price: 5000 })
+    const cart = Cart.empty([tShirt]).add('t-shirt', 3).applyCoupon('MENOS20')
+
+    expect(cart.couponDiscount()).toBe(2000)
+  })
+
+  it('gives no discount when the promotion takes the amount below the minimum', () => {
+    const tShirt = aProduct({ id: 't-shirt', price: 4000 })
+    const cart = Cart.empty([tShirt]).add('t-shirt', 3).applyCoupon('MENOS20')
+
+    expect(cart.couponDiscount()).toBe(0)
+  })
+})

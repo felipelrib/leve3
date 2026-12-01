@@ -5,11 +5,19 @@ export interface Coupon {
   discountFor(amount: number): number
 }
 
+export const MENOS20_MINIMUM = 10000
+const MENOS20_DISCOUNT = 2000
+
 const COUPONS: readonly Coupon[] = [
   {
     code: 'DEZ',
     description: '10% de desconto',
     discountFor: (amount) => Math.round(amount / 10),
+  },
+  {
+    code: 'MENOS20',
+    description: 'R$ 20,00 de desconto em compras a partir de R$ 100,00',
+    discountFor: (amount) => (amount >= MENOS20_MINIMUM ? MENOS20_DISCOUNT : 0),
   },
 ]
 
