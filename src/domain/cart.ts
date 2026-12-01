@@ -24,6 +24,19 @@ export class ProductNotInCartError extends Error {
   }
 }
 
+export class InvalidQuantityError extends Error {
+  constructor(quantity: number) {
+    super(`Quantidade inválida: ${quantity}. Informe um número inteiro maior ou igual a 1.`)
+    this.name = 'InvalidQuantityError'
+  }
+}
+
+function assertValidQuantity(quantity: number): void {
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    throw new InvalidQuantityError(quantity)
+  }
+}
+
 export class Cart {
   private readonly catalog: readonly Product[]
   readonly items: readonly CartItem[]
@@ -38,6 +51,7 @@ export class Cart {
   }
 
   add(productId: string, quantity = 1): Cart {
+    assertValidQuantity(quantity)
     return this.withQuantity(productId, this.quantityOf(productId) + quantity)
   }
 
@@ -45,6 +59,7 @@ export class Cart {
     if (this.quantityOf(productId) === 0) {
       throw new ProductNotInCartError(productId)
     }
+    assertValidQuantity(quantity)
     return this.withQuantity(productId, quantity)
   }
 

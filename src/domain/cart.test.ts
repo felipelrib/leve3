@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { aProduct } from '../test/builders'
 import { ProductNotFoundError } from './catalog'
-import { Cart, InsufficientStockError, ProductNotInCartError } from './cart'
+import { Cart, InsufficientStockError, InvalidQuantityError, ProductNotInCartError } from './cart'
 
 const shirt = aProduct({ id: 'shirt', price: 4990, stock: 5 })
 const jeans = aProduct({ id: 'jeans', price: 15990, stock: 2 })
@@ -93,5 +93,25 @@ describe('Cart.changeQuantity', () => {
     const cart = Cart.empty(catalog)
 
     expect(() => cart.changeQuantity('shirt', 2)).toThrow(ProductNotInCartError)
+  })
+})
+
+describe('Cart quantity validation', () => {
+  it('rejects adding zero units', () => {
+    const cart = Cart.empty(catalog)
+
+    expect(() => cart.add('shirt', 0)).toThrow(InvalidQuantityError)
+  })
+
+  it('rejects changing the quantity to a negative number', () => {
+    const cart = Cart.empty(catalog).add('shirt')
+
+    expect(() => cart.changeQuantity('shirt', -1)).toThrow(InvalidQuantityError)
+  })
+
+  it('rejects a fractional quantity', () => {
+    const cart = Cart.empty(catalog)
+
+    expect(() => cart.add('shirt', 1.5)).toThrow(InvalidQuantityError)
   })
 })
