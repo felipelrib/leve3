@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { aProduct } from '../test/builders'
 import { Cart } from './cart'
+import { UnknownCouponError } from './coupon'
 
 const sock = aProduct({ id: 'sock', price: 2990, stock: 20 })
 const shirt = aProduct({ id: 'shirt', price: 4990, stock: 20 })
@@ -74,5 +75,19 @@ describe('Coupon codes', () => {
     const cart = emptyCart.add('jeans').applyCoupon('  Dez ')
 
     expect(cart.couponCode).toBe('DEZ')
+  })
+})
+
+describe('Unknown coupon', () => {
+  it('rejects a code that does not exist', () => {
+    const cart = emptyCart.add('jeans')
+
+    expect(() => cart.applyCoupon('GRATIS')).toThrow(UnknownCouponError)
+  })
+
+  it('rejects an empty code', () => {
+    const cart = emptyCart.add('jeans')
+
+    expect(() => cart.applyCoupon('')).toThrow(UnknownCouponError)
   })
 })

@@ -21,11 +21,18 @@ const COUPONS: readonly Coupon[] = [
   },
 ]
 
+export class UnknownCouponError extends Error {
+  constructor(code: string) {
+    super(`Cupom inválido: ${code.trim()}`)
+    this.name = 'UnknownCouponError'
+  }
+}
+
 export function findCoupon(code: string): Coupon {
   const normalizedCode = code.trim().toUpperCase()
   const coupon = COUPONS.find((candidate) => candidate.code === normalizedCode)
   if (!coupon) {
-    throw new Error(`Cupom inválido: ${code}`)
+    throw new UnknownCouponError(code)
   }
   return coupon
 }
