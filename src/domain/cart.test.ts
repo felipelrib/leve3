@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aProduct } from '../test/builders'
+import { ProductNotFoundError } from './catalog'
 import { Cart } from './cart'
 
 const shirt = aProduct({ id: 'shirt', price: 4990, stock: 5 })
@@ -44,5 +45,13 @@ describe('Cart', () => {
       { product: shirt, quantity: 2 },
       { product: jeans, quantity: 1 },
     ])
+  })
+})
+
+describe('Cart with an unknown product', () => {
+  it('rejects adding a product that is not in the catalog', () => {
+    const cart = Cart.empty(catalog)
+
+    expect(() => cart.add('hat')).toThrow(ProductNotFoundError)
   })
 })

@@ -24,6 +24,7 @@ export class Cart {
   }
 
   add(productId: string, quantity = 1): Cart {
+    findProductById(productId, this.catalog)
     return this.withQuantity(productId, this.quantityOf(productId) + quantity)
   }
 
