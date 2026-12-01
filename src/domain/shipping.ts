@@ -34,6 +34,13 @@ const PRICE_BY_FIRST_DIGIT: Readonly<Record<string, number>> = {
   '9': 2000,
 }
 
-export function shippingCost(cep: string): number {
-  return PRICE_BY_FIRST_DIGIT[normalizeCep(cep)[0]]
+export const FREE_SHIPPING_MINIMUM = 20000
+
+/**
+ * Shipping price in cents for an order whose amount (after promotion and coupon)
+ * is given in cents. Orders from R$ 200,00 ship for free.
+ */
+export function shippingCost(cep: string, amount: number): number {
+  const price = PRICE_BY_FIRST_DIGIT[normalizeCep(cep)[0]]
+  return amount >= FREE_SHIPPING_MINIMUM ? 0 : price
 }

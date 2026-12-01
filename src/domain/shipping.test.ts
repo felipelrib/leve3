@@ -34,27 +34,40 @@ describe('isValidCep', () => {
 })
 
 describe('shippingCost by region', () => {
+  const smallOrder = 5000
+  const priceFor = (cep: string) => shippingCost(cep, smallOrder)
+
   it('charges R$ 10,00 for CEPs starting with 0 or 1', () => {
-    expect([shippingCost('01310-100'), shippingCost('13083-970')]).toEqual([1000, 1000])
+    expect([priceFor('01310-100'), priceFor('13083-970')]).toEqual([1000, 1000])
   })
 
   it('charges R$ 15,00 for CEPs starting with 2 or 3', () => {
-    expect([shippingCost('20040-002'), shippingCost('30130-010')]).toEqual([1500, 1500])
+    expect([priceFor('20040-002'), priceFor('30130-010')]).toEqual([1500, 1500])
   })
 
   it('charges R$ 25,00 for CEPs starting with 4, 5 or 6', () => {
-    expect([shippingCost('40020-000'), shippingCost('50030-230'), shippingCost('60060-440')]).toEqual([
-      2500, 2500, 2500,
-    ])
+    expect([priceFor('40020-000'), priceFor('50030-230'), priceFor('60060-440')]).toEqual([2500, 2500, 2500])
   })
 
   it('charges R$ 20,00 for CEPs starting with 7, 8 or 9', () => {
-    expect([shippingCost('70040-010'), shippingCost('80010-000'), shippingCost('90010-150')]).toEqual([
-      2000, 2000, 2000,
-    ])
+    expect([priceFor('70040-010'), priceFor('80010-000'), priceFor('90010-150')]).toEqual([2000, 2000, 2000])
   })
 
   it('rejects an invalid CEP', () => {
-    expect(() => shippingCost('123')).toThrow(InvalidCepError)
+    expect(() => priceFor('123')).toThrow(InvalidCepError)
+  })
+})
+
+describe('Free shipping', () => {
+  it('ships for free when the amount is exactly R$ 200,00', () => {
+    expect(shippingCost('40020-000', 20000)).toBe(0)
+  })
+
+  it('ships for free when the amount is above R$ 200,00', () => {
+    expect(shippingCost('90010-150', 35000)).toBe(0)
+  })
+
+  it('charges shipping one cent below R$ 200,00', () => {
+    expect(shippingCost('40020-000', 19999)).toBe(2500)
   })
 })
