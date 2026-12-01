@@ -70,6 +70,14 @@ export class Cart {
     )
   }
 
+  clear(): Cart {
+    return new Cart(this.catalog, [])
+  }
+
+  isEmpty(): boolean {
+    return this.items.length === 0
+  }
+
   quantityOf(productId: string): number {
     return this.items.find((item) => item.productId === productId)?.quantity ?? 0
   }

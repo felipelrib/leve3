@@ -129,3 +129,17 @@ describe('Cart.remove', () => {
     expect(cart.lines()).toEqual([{ product: jeans, quantity: 1 }])
   })
 })
+
+describe('Cart.clear', () => {
+  it('empties a cart with products', () => {
+    const cart = Cart.empty(catalog).add('shirt').add('jeans').clear()
+
+    expect(cart.isEmpty()).toBe(true)
+  })
+
+  it('reports a cart with products as not empty', () => {
+    const cart = Cart.empty(catalog).add('shirt')
+
+    expect(cart.isEmpty()).toBe(false)
+  })
+})
