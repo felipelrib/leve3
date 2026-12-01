@@ -22,7 +22,8 @@ const COUPONS: readonly Coupon[] = [
 ]
 
 export function findCoupon(code: string): Coupon {
-  const coupon = COUPONS.find((candidate) => candidate.code === code)
+  const normalizedCode = code.trim().toUpperCase()
+  const coupon = COUPONS.find((candidate) => candidate.code === normalizedCode)
   if (!coupon) {
     throw new Error(`Cupom inválido: ${code}`)
   }

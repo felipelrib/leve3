@@ -62,3 +62,17 @@ describe('MENOS20 coupon', () => {
     expect(cart.couponDiscount()).toBe(0)
   })
 })
+
+describe('Coupon codes', () => {
+  it('accepts a code typed in lower case', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('menos20')
+
+    expect(cart.couponCode).toBe('MENOS20')
+  })
+
+  it('accepts a code typed in mixed case with surrounding spaces', () => {
+    const cart = emptyCart.add('jeans').applyCoupon('  Dez ')
+
+    expect(cart.couponCode).toBe('DEZ')
+  })
+})
