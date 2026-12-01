@@ -40,4 +40,13 @@ export class OrderHistory {
   record(order: Order): OrderHistory {
     return new OrderHistory([...this.orders, order])
   }
+
+  /** Orders from the most recent to the oldest. */
+  list(): Order[] {
+    return [...this.orders].reverse()
+  }
+
+  findByNumber(number: string): Order | undefined {
+    return this.orders.find((order) => order.number === number)
+  }
 }
