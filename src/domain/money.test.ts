@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBRL } from './money'
+import { formatBRL, InvalidAmountError, toCents } from './money'
 
 describe('formatBRL', () => {
   it('formats cents as reais with a comma before the cents', () => {
@@ -24,5 +24,27 @@ describe('formatBRL', () => {
 
   it('prefixes negative amounts with a minus sign', () => {
     expect(formatBRL(-2000)).toBe('-R$ 20,00')
+  })
+})
+
+describe('toCents', () => {
+  it('accepts a non-negative integer amount of cents', () => {
+    expect(toCents(4990)).toBe(4990)
+  })
+
+  it('accepts zero cents', () => {
+    expect(toCents(0)).toBe(0)
+  })
+
+  it('rejects a negative amount', () => {
+    expect(() => toCents(-1)).toThrow(InvalidAmountError)
+  })
+
+  it('rejects a fractional amount of cents', () => {
+    expect(() => toCents(49.9)).toThrow(InvalidAmountError)
+  })
+
+  it('rejects a value that is not a number', () => {
+    expect(() => toCents(Number.NaN)).toThrow(InvalidAmountError)
   })
 })

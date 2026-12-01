@@ -7,3 +7,17 @@ export function formatBRL(cents: number): string {
   const centavos = (absolute % 100).toString().padStart(2, '0')
   return `${sign}R$ ${reais},${centavos}`
 }
+
+export class InvalidAmountError extends Error {
+  constructor(value: number) {
+    super(`Valor inválido: ${value}. Use um número inteiro de centavos maior ou igual a zero.`)
+    this.name = 'InvalidAmountError'
+  }
+}
+
+export function toCents(value: number): number {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new InvalidAmountError(value)
+  }
+  return value
+}
