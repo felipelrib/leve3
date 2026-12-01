@@ -36,3 +36,36 @@ describe('App', () => {
     expect(screen.getByText('Carrinho (1)')).toBeInTheDocument()
   })
 })
+
+describe('App cart panel', () => {
+  it('shows the promotion discount after adding three items', async () => {
+    render(<App storage={new MemoryStorage()} />)
+
+    await addToCart('Kit de Meias Coloridas')
+    await addToCart('Boné Aba Curva')
+    await addToCart('Camiseta Básica Branca')
+
+    expect(screen.getByText('Leve 3, pague 2').nextElementSibling).toHaveTextContent('-R$ 29,90')
+  })
+
+  it('removes a product from the cart', async () => {
+    render(<App storage={new MemoryStorage()} />)
+    await addToCart('Boné Aba Curva')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remover' }))
+
+    expect(screen.getByText('Seu carrinho está vazio.')).toBeInTheDocument()
+  })
+
+  it('warns when the customer asks for more units than the stock', async () => {
+    render(<App storage={new MemoryStorage()} />)
+    await addToCart('Vestido Preto Básico')
+    await addToCart('Vestido Preto Básico')
+    await addToCart('Vestido Preto Básico')
+    await addToCart('Vestido Preto Básico')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aumentar Vestido Preto Básico' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Estoque insuficiente')
+  })
+})

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { CartPanel } from './components/CartPanel'
 import { ProductList } from './components/ProductList'
 import type { Cart } from './domain/cart'
 import { listProducts } from './domain/catalog'
@@ -39,8 +40,15 @@ function App({ storage = window.localStorage, clock = systemClock }: AppProps) {
           {error}
         </p>
       )}
-      <main>
+      <main className="layout">
         <ProductList products={listProducts()} onAdd={(id) => update((current) => current.add(id))} />
+        <aside>
+          <CartPanel
+            cart={cart}
+            onChangeQuantity={(id, quantity) => update((current) => current.changeQuantity(id, quantity))}
+            onRemove={(id) => update((current) => current.remove(id))}
+          />
+        </aside>
       </main>
     </div>
   )
